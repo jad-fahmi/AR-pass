@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Boarding pass (AR trigger)</title>
+<style>
+  /* AR trigger image. After editing, rebuild with tools/ (render + compile) so the tracking target matches. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 700px; background: #fff; }
+  body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; color: #0b1f3a; -webkit-font-smoothing: antialiased; }
+
+  .pass { position: relative; width: 1600px; height: 700px; display: flex; background: #fff; overflow: hidden; }
+
+  /* ---------- main ---------- */
+  .main { flex: 1; position: relative; display: flex; flex-direction: column; }
+  .head { height: 132px; display: flex; align-items: center; justify-content: space-between; padding: 0 52px;
+          background: linear-gradient(105deg, #0b2a5b 0%, #134aa8 55%, #1f6feb 100%); color: #fff; }
+  .brand { display: flex; align-items: center; gap: 22px; }
+  .brand .mark { width: 72px; height: 72px; border-radius: 20px; background: rgba(255,255,255,.16); display: grid; place-items: center; }
+  .brand .mark svg { width: 46px; height: 46px; fill: #fff; transform: rotate(45deg); }
+  .brand .t1 { font-size: 22px; font-weight: 600; letter-spacing: 6px; opacity: .8; }
+  .brand .t2 { font-size: 46px; font-weight: 700; letter-spacing: .5px; line-height: 1.05; }
+  .head .kind { text-align: right; }
+  .head .kind .a { font-size: 22px; letter-spacing: 6px; opacity: .8; font-weight: 600; }
+  .head .kind .b { font-size: 40px; font-weight: 700; }
+
+  .body { flex: 1; display: flex; position: relative; }
+  .art { width: 380px; flex: none; position: relative; overflow: hidden; background: linear-gradient(180deg, #7db6ff 0%, #a9cffc 55%, #d6e9ff 100%); }
+  .art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #1f6feb; }
+  .art svg { position: absolute; left: 0; top: 0; width: 380px; height: 494px; }
+  .art .jet { position: absolute; left: -26px; top: 118px; width: 400px; transform: rotate(-4deg); filter: drop-shadow(0 10px 14px rgba(11,42,91,.18)); }
+
+  .info { flex: 1; padding: 34px 46px 0 50px; }
+  .route { display: flex; align-items: flex-end; gap: 28px; }
+  .stop label, .f label { display: block; font-size: 19px; font-weight: 600; letter-spacing: 3.5px; color: #6b7a90; text-transform: uppercase; }
+  .stop .v { font-size: 96px; font-weight: 700; line-height: .98; letter-spacing: -1px; }
+  .stop.to .v { font-size: 50px; line-height: 1.04; letter-spacing: 0; }
+  .route .path { flex: 1; height: 96px; position: relative; min-width: 120px; }
+  .route .path::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 5px dotted #1f6feb; }
+  .route .path svg { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; fill: #1f6feb; transform: translate(-50%, -50%) rotate(90deg); background: #fff; padding: 0 6px; }
+
+  .grid { display: grid; grid-template-columns: 1.55fr .7fr .7fr; gap: 26px 34px; margin-top: 34px; }
+  .f .v { font-size: 38px; font-weight: 700; margin-top: 4px; letter-spacing: .3px; line-height: 1.1; }
+  .f.accent .v { color: #1f6feb; }
+  .f.wide { grid-column: 1 / -1; }
+  .f.wide .v { font-size: 32px; }
+
+  .foot { height: 74px; display: flex; align-items: center; justify-content: center; gap: 18px; background: #0b2a5b; color: #fff;
+          font-size: 24px; font-weight: 700; letter-spacing: 6px; }
+  .foot svg { width: 34px; height: 34px; stroke: #8cc4ff; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+
+  /* ---------- perforation ---------- */
+  .perf { width: 0; border-left: 5px dashed #c9d4e4; position: relative; }
+  .perf::before, .perf::after { content: ""; position: absolute; left: -24px; width: 44px; height: 44px; border-radius: 50%; background: #dfe7f2; }
+  .perf::before { top: -22px; } .perf::after { bottom: -22px; }
+
+  /* ---------- stub ---------- */
+  .stub { width: 420px; display: flex; flex-direction: column; background: #f5f8fc; }
+  .stub .head { padding: 0 34px; justify-content: flex-start; background: linear-gradient(105deg, #1f6feb, #4c95ff); }
+  .stub .head .kind { text-align: left; }
+  .stub .in { padding: 28px 34px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 18px; }
+  .stub .f .v { font-size: 36px; }
+  .barcode { margin: 22px 34px 0; height: 168px; display: flex; }
+  .barcode i { display: block; background: #0b1f3a; }
+  .code { margin: 8px 34px 0; font-size: 18px; letter-spacing: 5px; color: #6b7a90; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="pass">
+  <div class="main">
+    <div class="head">
+      <div class="brand">
+        <div class="mark"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+        <div><div class="t1">FIRST FLIGHT</div><div class="t2">Your First Airport Journey</div></div>
+      </div>
+      <div class="kind"><div class="a">BOARDING PASS</div><div class="b">Economy</div></div>
+    </div>
+
+    <div class="body">
+      <div class="art">
+        <!-- sky: soft clouds + jet taking off -->
+        <svg viewBox="0 0 380 494">
+          <defs><linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6f1ff"/></linearGradient></defs>
+          <g fill="#ffffff" opacity=".92">
+            <path d="M34 112 a22 22 0 0 1 30 -18 a30 30 0 0 1 56 6 a20 20 0 0 1 20 12 z"/>
+            <path d="M298 268 a16 16 0 0 1 22 -12 a22 22 0 0 1 40 4 a14 14 0 0 1 20 8 z"/>
+          </g>
+          <g fill="url(#cl)">
+            <circle cx="20" cy="470" r="70"/><circle cx="96" cy="440" r="62"/><circle cx="170" cy="462" r="56"/>
+            <circle cx="238" cy="430" r="66"/><circle cx="318" cy="452" r="60"/><circle cx="384" cy="420" r="58"/>
+            <rect x="0" y="452" width="380" height="42"/>
+          </g>
+          <g fill="#ffffff" opacity=".85"><circle cx="140" cy="404" r="26"/><circle cx="168" cy="392" r="20"/><circle cx="118" cy="414" r="18"/></g>
+        </svg>
+        <img class="jet" src="jet.png" alt="">
+      </div>
+
+      <div class="info">
+        <div class="route">
+          <div class="stop"><label>From</label><div class="v">HOME</div></div>
+          <div class="path"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+          <div class="stop to"><label>To</label><div class="v">YOUR<br>DESTINATION</div></div>
+        </div>
+        <div class="grid">
+          <div class="f"><label>Passenger</label><div class="v">FIRST-TIME TRAVELLER</div></div>
+          <div class="f accent"><label>Gate</label><div class="v">A12</div></div>
+          <div class="f"><label>Seat</label><div class="v">1A</div></div>
+          <div class="f wide"><label>Boarding</label><div class="v">PLEASE WAIT FOR THE ANNOUNCEMENT</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></svg>
+      SCAN TO START YOUR AIRPORT JOURNEY
+    </div>
+  </div>
+
+  <div class="perf"></div>
+
+  <div class="stub">
+    <div class="head"><div class="kind"><div class="a">BOARDING PASS</div><div class="b">FF 101</div></div></div>
+    <div class="in">
+      <div class="f"><label>From</label><div class="v">HOME</div></div>
+      <div class="f"><label>Seat</label><div class="v">1A</div></div>
+      <div class="f accent"><label>Gate</label><div class="v">A12</div></div>
+      <div class="f"><label>Group</label><div class="v">1</div></div>
+    </div>
+    <div class="barcode" id="bc"></div>
+    <div class="code">FF101 · A12 · 1A · 0001</div>
+  </div>
+</div>
+<script>
+  // deterministic barcode so every rebuild produces the identical trigger image
+  let s = 101012; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const bc = document.getElementById('bc'); let used = 0;
+  while (used < 352) { const w = 2 + Math.floor(rnd() * 7), g = 2 + Math.floor(rnd() * 6);
+    const b = document.createElement('i'); b.style.width = w + 'px'; b.style.marginRight = g + 'px'; bc.appendChild(b); used += w + g; }
+</script>
+</body>
+</html>

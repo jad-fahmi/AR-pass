@@ -1,0 +1,13 @@
+{
+  "name": "airport-ar-tools",
+  "private": true,
+  "description": "Rebuild the boarding pass, overlay panels and MindAR tracking target",
+  "scripts": {
+    "build": "node render.js .. && node compile.js ..",
+    "install-deps": "npm i --ignore-scripts"
+  },
+  "dependencies": {
+    "mind-ar": "1.2.5",
+    "puppeteer-core": "^23.0.0"
+  }
+}

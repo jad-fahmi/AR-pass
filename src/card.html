@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>AR stage card</title>
+<style>
+  /* Open as card.html?stage=1|2|3. Rendered to docs/assets/card1..3.png (768x1024). */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 768px; height: 1024px; background: transparent; }
+  body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; color: #0b1f3a; -webkit-font-smoothing: antialiased; }
+  .card { position: absolute; inset: 10px; border-radius: 64px; background: #fff; overflow: hidden; display: flex; flex-direction: column;
+          box-shadow: inset 0 0 0 3px rgba(11,42,91,.08), 0 4px 8px rgba(11,42,91,.16); }
+  .art { height: 430px; position: relative; background: linear-gradient(180deg, #e6f0fd 0%, #f3f8ff 100%); }
+  .art img { position: absolute; left: 4%; right: 4%; bottom: 0; width: 92%; height: 96%; object-fit: contain; object-position: center bottom; }
+  .content { flex: 1; padding: 40px 54px 0; }
+  .eyebrow { display: flex; align-items: center; gap: 18px; }
+  .num { width: 64px; height: 64px; border-radius: 50%; background: #1f6feb; color: #fff; font-size: 36px; font-weight: 700; display: grid; place-items: center; }
+  .step { font-size: 26px; font-weight: 600; letter-spacing: 4px; color: #6b7a90; text-transform: uppercase; }
+  h1 { font-size: 60px; line-height: 1.04; font-weight: 700; letter-spacing: -.8px; margin-top: 18px; }
+  ul { list-style: none; margin-top: 26px; }
+  li { display: flex; align-items: flex-start; gap: 20px; font-size: 35px; line-height: 1.2; font-weight: 500; margin-bottom: 20px; color: #1d2b42; }
+  li svg { flex: none; width: 42px; height: 42px; margin-top: 1px; }
+</style>
+</head>
+<body>
+<div class="card" id="card"></div>
+<script>
+  const CHECK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#34c759"/><path d="M6.8 12.4l3.4 3.3 7-7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const DATA = [
+    { title: 'Check-in', items: ['Arrive early: 3 hours for international flights', 'Check in online or at the counter', 'Drop your bag and get your boarding pass'] },
+    { title: 'Security &amp; Immigration', items: ['Laptop and liquids (100 ml max) in the tray', 'Walk through the scanner', 'Get your passport stamped'] },
+    { title: 'Boarding &amp; Flight', items: ['Find your gate on the departure screens', 'Board when your group is called', 'Buckle up and switch to flight mode'] }
+  ];
+  const n = Math.min(3, Math.max(1, +new URLSearchParams(location.search).get('stage') || 1)) - 1;
+  document.getElementById('card').innerHTML = `
+    <div class="art"><img src="card-art/${n + 1}.png" alt=""></div>
+    <div class="content">
+      <div class="eyebrow"><div class="num">${n + 1}</div><div class="step">Step ${n + 1} of 3</div></div>
+      <h1>${DATA[n].title}</h1>
+      <ul>${DATA[n].items.map(t => `<li>${CHECK}<span>${t}</span></li>`).join('')}</ul>
+    </div>`;
+</script>
+</body>
+</html>

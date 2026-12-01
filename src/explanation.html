@@ -1,0 +1,104 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>One-Page Explanation - Your First Airport Journey (AR)</title>
+<style>
+  /* Replace the two yellow placeholders (name + matric) then re-run: node tools/explanation.js */
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 210mm; height: 297mm; padding: 13mm 15mm 10mm; font-family: "Segoe UI", Arial, sans-serif; color: #0b1f3a; font-size: 10.5pt; line-height: 1.4; }
+  .ph { background: #fff3a8; padding: 0 3px; border-radius: 2px; }
+
+  header { border-bottom: 3px solid #1769e0; padding-bottom: 7px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; }
+  header .course { font-size: 8.5pt; letter-spacing: .6px; color: #46556b; text-transform: uppercase; }
+  header h1 { font-size: 16.5pt; line-height: 1.1; margin-top: 2px; }
+  header .who { text-align: right; font-size: 10pt; line-height: 1.35; white-space: nowrap; flex: none; margin-left: 14px; }
+  header .who b { display: block; font-size: 11pt; }
+
+  h2 { font-size: 11.5pt; color: #1769e0; margin: 11px 0 4px; display: flex; align-items: center; gap: 7px; }
+  h2 i { font-style: normal; background: #1769e0; color: #fff; width: 19px; height: 19px; border-radius: 50%; font-size: 9.5pt; text-align: center; line-height: 19px; }
+  p, li { font-size: 10pt; }
+  ul { padding-left: 17px; }
+  li { margin: 1px 0; }
+
+  .row { display: flex; gap: 13px; align-items: flex-start; }
+  .row .txt { flex: 1; }
+  .pass { width: 76mm; flex: none; border: 1px solid #cfd8e6; border-radius: 6px; }
+  .panels { display: flex; gap: 7px; flex: none; }
+  .panels img { width: 29mm; border: 1px solid #cfd8e6; border-radius: 5px; }
+
+  .linkbox { display: flex; gap: 14px; align-items: center; background: #f1f5fb; border: 1px solid #cfd8e6; border-radius: 8px; padding: 9px 12px; }
+  .linkbox img { width: 33mm; flex: none; }
+  .linkbox .url { font-size: 11pt; font-weight: 700; color: #1769e0; word-break: break-all; margin: 2px 0 5px; }
+  ol { padding-left: 17px; } ol li { font-size: 9.5pt; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 3px; }
+  td, th { text-align: left; vertical-align: top; font-size: 9pt; padding: 3px 6px; border: 1px solid #d4dce9; }
+  th { background: #f1f5fb; width: 30%; }
+  footer { margin-top: 8px; font-size: 8pt; color: #6b7a90; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="course">TMGT 2312 &middot; Individual Assignment 2</div>
+    <h1>AR Explanation: Your First Airport Journey</h1>
+  </div>
+  <div class="who"><b class="ph">[FULL NAME]</b>Matric No: <span class="ph">[MATRIC NUMBER]</span></div>
+</header>
+
+<h2><i>1</i>About the AR</h2>
+<p>This augmented reality (AR) experience helps first-time travellers understand what happens at the airport. When a phone camera scans the boarding pass, a <b>3D airport diorama</b> pops up from it like a pop-up book, with a terminal, control tower, suitcase, clouds and a plane circling overhead. Three cards explain the journey: <b>Check-in</b>, <b>Security &amp; Immigration</b>, and <b>Boarding &amp; Flight</b>. Tapping a card brings it forward to read.</p>
+
+<h2><i>2</i>Trigger used</h2>
+<div class="row">
+  <div class="txt">
+    <p>The trigger is a <b>boarding pass image</b> titled &ldquo;Your First Airport Journey&rdquo; (passenger: First-Time Traveller, from Home to Your Destination, gate A12). It was chosen because:</p>
+    <ul>
+      <li><b>It is relevant:</b> the boarding pass is the document a traveller holds at every stage of the journey, so scanning it to learn the journey feels natural.</li>
+      <li><b>It is easy to recognise:</b> it is high-contrast, with large text, strong colour blocks and a barcode. This gives the tracker many distinct features to lock onto.</li>
+      <li><b>It is original:</b> it was self-designed with no real airline logos or branding.</li>
+    </ul>
+  </div>
+  <img class="pass" src="../docs/assets/boarding-pass.png" alt="Boarding pass trigger">
+</div>
+
+<h2><i>3</i>Overlay and its source</h2>
+<div class="row">
+  <div class="txt">
+    <p>The overlay is an <b>animated 3D airport diorama</b> with three illustrated stage cards, each with a short checklist. The scene pops up in journey order and a plane circles above it.</p>
+    <ul>
+      <li><b>3D models:</b> the curved terminal, arched pavilion, control tower, plane, suitcase, trees and clouds were <b>self-made in Blender</b> and exported as a small glTF file.</li>
+      <li><b>Cards and pass:</b> layouts designed in HTML/CSS. Illustrations (jet and the three stage scenes): <span class="ph">[SOURCE, e.g. made with ___]</span>. Small plane icon from Google Material Icons (Apache 2.0).</li>
+      <li><b>Content:</b> general, publicly known airport procedures. Rules vary by airport and airline.</li>
+    </ul>
+  </div>
+  <div class="panels">
+    <img src="../docs/assets/card1.png" alt="Stage 1"><img src="../docs/assets/card2.png" alt="Stage 2"><img src="../docs/assets/card3.png" alt="Stage 3">
+  </div>
+</div>
+
+<h2><i>4</i>Shared link and QR code</h2>
+<div class="linkbox">
+  <img src="../AR-QR-code.png" alt="QR code">
+  <div>
+    <div class="url">https://juliettafaz.github.io/AR-pass/</div>
+    <ol>
+      <li>Show the boarding pass image on a laptop screen (or print it).</li>
+      <li>Scan the QR code or open the link on a phone, and allow camera access.</li>
+      <li>Tap <b>Start AR</b> and point the camera at the whole boarding pass. The airport pops up.</li>
+      <li>Tap a card to read it. Use the mode button if the pass is lying on a table.</li>
+    </ol>
+  </div>
+</div>
+
+<h2><i>5</i>Tools used</h2>
+<table>
+  <tr><th>AR platform</th><td>Web AR built with <b>MindAR</b> (image tracking) and <b>A-Frame</b> (both open-source, MIT licence). No app is needed, and it runs in the phone browser.</td></tr>
+  <tr><th>Hosting</th><td>GitHub Pages (HTTPS), which gives the shared link and QR code above.</td></tr>
+  <tr><th>3D modelling</th><td><b>Blender</b>: low-poly models built from basic shapes and exported as glTF (about 0.5 MB) so they load fast on phones.</td></tr>
+</table>
+<footer>Individual Assignment 2 &middot; TMGT 2312 &middot; <span class="ph">[FULL NAME]</span> <span class="ph">[MATRIC NUMBER]</span></footer>
+</body>
+</html>
