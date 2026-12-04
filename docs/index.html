@@ -44,7 +44,7 @@
     #status:active { transform: translateX(-50%) scale(.96); }
 
     /* scanning reticle */
-    #reticle { position: fixed; left: 50%; top: 50%; width: min(72vw, 340px); aspect-ratio: 16 / 7; transform: translate(-50%, -50%); z-index: 9; pointer-events: none;
+    #reticle { position: fixed; left: 50%; top: 50%; width: min(72vw, 340px); aspect-ratio: 1 / 1; transform: translate(-50%, -50%); z-index: 9; pointer-events: none;
                opacity: 0; transition: opacity .35s ease; }
     #reticle.on { opacity: 1; }
     #reticle i { position: absolute; width: 34px; height: 34px; border: 3.5px solid rgba(255,255,255,.95); filter: drop-shadow(0 1px 4px rgba(0,0,0,.35)); }
@@ -107,7 +107,7 @@
     </div>
     <div class="eyebrow">First Flight Guide</div>
     <h1 id="introTitle">Your First Airport Journey</h1>
-    <p>Point your camera at the boarding pass and watch the airport come to life: check-in, security, and boarding, step by step.</p>
+    <p>Point your camera at the boarding pass or QR code and watch the airport come to life: check-in, security, and boarding, step by step.</p>
     <button id="start" type="button">Start AR</button>
     <small>Needs camera access. Best in Safari on iPhone or Chrome on Android.</small>
   </section>
@@ -124,10 +124,10 @@
   <section id="sheet" class="glass" role="dialog" aria-labelledby="sheetTitle" aria-hidden="true">
     <h2 id="sheetTitle">How to use</h2>
     <ol>
-      <li>Show the boarding pass on a laptop screen, or print it.</li>
-      <li>Point your phone at the whole pass until the airport pops up.</li>
+      <li>Show the boarding pass or the dedicated AR QR code on a laptop screen, or print it.</li>
+      <li>Point your phone at the whole pass or QR code until the airport pops up.</li>
       <li>Tap a card to bring it closer. Tap it again to put it back.</li>
-      <li>The airport turns to face you, whether the pass lies flat or stands on a screen.</li>
+      <li>The airport turns to face you, whether the marker lies flat or stands on a screen.</li>
     </ol>
     <p>All 3D models, illustrations and the boarding pass are original designs. Airport rules vary by airport and airline.</p>
     <button class="close" type="button">Done</button>
@@ -154,6 +154,7 @@
 
     <!-- target 0 = boarding pass (1 wide x 0.4375 tall, centred) -->
     <a-entity id="target" mindar-image-target="targetIndex: 0"></a-entity>
+    <a-entity id="qrTarget" mindar-image-target="targetIndex: 1"></a-entity>
     <!-- content follows a smoothed, render-rate copy of the tracked pose (airport-diorama.smoothPose) -->
     <a-entity id="arRoot">
       <a-entity id="diorama" airport-diorama>
@@ -168,8 +169,7 @@
   <script>
   (() => {
     const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const PASS_H = 0.4375;        // boarding pass height relative to its width
-    const S = 0.8;                // diorama scale relative to the pass
+    const MARKERS = [{id: '#target', height: 0.4375, scale: 0.8}, {id: '#qrTarget', height: 1, scale: 1.0}];
     const BASE_D = 0.6, BASE_T = 0.055;   // diorama base depth / thickness (see tools/build_models.py)
     const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
@@ -233,6 +233,7 @@
         });
 
         // render-rate pose smoothing (MindAR only updates the pose when it finishes analysing a camera frame)
+        this.activeMarker = null; this.lastMarker = null;
         this.tgtObj = $('#target').object3D;
         this.root = this.el.parentEl.object3D; this.root.matrixAutoUpdate = false; this.root.visible = false;
         this.sp = new THREE.Vector3(); this.sq = new THREE.Quaternion(); this.ss = new THREE.Vector3(1, 1, 1);
@@ -240,13 +241,25 @@
         this.snapRoot = true; this.lastRaw = null; this.stats = { frames: 0, updates: 0, t0: performance.now(), fps: 0, tps: 0 };
 
         // tracking events
-        const target = $('#target');
-        target.addEventListener('targetFound', () => {
-          this.found = true; this.snapRoot = true;
-          if (this.popClock < 0 || performance.now() - this.lostAt > 2500) this.startPop();
-          ui.status('tracking', this.focused >= 0 ? 'Tap the card again to close' : 'Tap a card to read it');
-        });
-        target.addEventListener('targetLost', () => { this.found = false; this.root.visible = false; this.lostAt = performance.now(); ui.status('scanning', 'Point at the boarding pass'); });
+        // Both markers feed the same diorama and pose smoother.
+        for (const marker of MARKERS) {
+          const target = $(marker.id);
+          target.addEventListener('targetFound', () => {
+            const switched = this.lastMarker !== marker;
+            this.activeMarker = marker; this.lastMarker = marker;
+            this.tgtObj = target.object3D;
+            this.found = true; this.snapRoot = true; this.snapPose = true;
+            if (switched) this.focused = -1;
+            if (switched || this.popClock < 0 || performance.now() - this.lostAt > 2500) this.startPop();
+            ui.status('tracking', this.focused >= 0 ? 'Tap the card again to close' : 'Tap a card to read it');
+          });
+          target.addEventListener('targetLost', () => {
+            if (this.activeMarker !== marker) return;
+            this.activeMarker = null; this.found = false; this.root.visible = false;
+            this.lostAt = performance.now();
+            ui.status('scanning', 'Scan pass or QR code');
+          });
+        }
 
         // taps: our own ray cast (MindAR swaps the camera projection, so refresh its inverse first).
         // Only runs on a tap, never per frame.
@@ -334,6 +347,8 @@
       //  - pass lying flat: diorama stands behind the pass (seen from the phone), facing the phone
       //  - pass upright (screen): diorama stands on the pass's top edge, facing the phone
       place(dt) {
+        if (!this.activeMarker) return;
+        const PASS_H = this.activeMarker.height, S = this.activeMarker.scale;
         const o = this.el.object3D, tgt = this.el.parentEl.object3D;
         tgt.updateMatrixWorld(true);
         const M = tgt.matrixWorld;
@@ -434,7 +449,7 @@
       const go = () => { scene.systems['mindar-image-system'].start(); };
       scene.hasLoaded ? go() : scene.addEventListener('loaded', go, { once: true });
     });
-    scene.addEventListener('arReady', () => ui.status('scanning', 'Point at the boarding pass'));
+    scene.addEventListener('arReady', () => ui.status('scanning', 'Scan pass or QR code'));
     scene.addEventListener('arError', () => { $('#err').style.display = 'flex'; });
 
     const sheet = $('#sheet');
